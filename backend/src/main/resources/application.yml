@@ -1,0 +1,85 @@
+server:
+  port: 8080  # 后端服务端口
+
+spring:
+  application:
+    name: buddy-finder
+
+  # 数据库配置 - MySQL数据库
+  datasource:
+    url: jdbc:mysql://localhost:3306/buddyfinder?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useServerPrepStmts=false&rewriteBatchedStatements=true
+    # 数据库连接URL说明：
+    # - localhost:3306: MySQL服务器地址和端口
+    # - buddyfinder: 数据库名称（需要先创建数据库）
+    # - useUnicode=true&characterEncoding=utf8: 支持中文
+    # - useSSL=false: 禁用SSL（开发环境）
+    # - serverTimezone=Asia/Shanghai: 设置时区
+    # - allowPublicKeyRetrieval=true: 允许公钥检索
+    driver-class-name: com.mysql.cj.jdbc.Driver  # MySQL 8.0+ 驱动
+    username: root  # MySQL用户名
+    password: Root123!  # MySQL密码（已修复）
+    hikari:
+      # HikariCP连接池配置（Spring Boot默认使用HikariCP）
+      minimum-idle: 5  # 最小空闲连接数
+      maximum-pool-size: 20  # 最大连接池大小
+      connection-timeout: 30000  # 连接超时时间（毫秒）
+      idle-timeout: 600000  # 空闲连接超时时间（毫秒）
+      max-lifetime: 1800000  # 连接最大生命周期（毫秒）
+  
+  jpa:
+    hibernate:
+      ddl-auto: update  # 自动更新数据库表结构（生产环境建议使用validate或none）
+      # update: 自动创建/更新表结构
+      # create: 每次启动都重新创建表（会丢失数据）
+      # validate: 只验证表结构，不修改
+      # none: 不做任何操作
+    show-sql: true  # 显示SQL语句（开发环境，生产环境建议设为false）
+    properties:
+      hibernate:
+        format_sql: true  # 格式化SQL输出
+        dialect: org.hibernate.dialect.MySQLDialect  # MySQL方言
+        # 使用MySQL8Dialect（MySQL 8.0+）或MySQLDialect（MySQL 5.7及以下）
+  
+  # Redis配置 - 用于缓存和会话存储
+  data:
+    redis:
+      host: localhost  # Redis服务器地址
+      port: 6379  # Redis端口
+      password:  # Redis密码，如果没有设置则留空
+      database: 0  # 使用的数据库编号
+      timeout: 2000ms  # 连接超时时间
+      lettuce:
+        pool:
+          max-active: 8  # 连接池最大连接数
+          max-idle: 8  # 连接池最大空闲连接数
+          min-idle: 0  # 连接池最小空闲连接数
+  
+  # RabbitMQ配置 - 消息队列配置
+  rabbitmq:
+    host: localhost  # RabbitMQ服务器地址
+    port: 5672  # RabbitMQ端口
+    username: guest  # 默认用户名
+    password: guest  # 默认密码
+    virtual-host: /  # 虚拟主机
+    listener:
+      simple:
+        acknowledge-mode: auto  # 自动确认消息
+        prefetch: 1  # 每次预取的消息数量
+  
+  # Jackson JSON配置 - 解决LocalDateTime序列化问题
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false  # 不使用时间戳格式
+    time-zone: Asia/Shanghai  # 时区设置
+
+# JWT配置
+jwt:
+  secret: yancheng-buddy-finder-secret-key-2024-very-long-secret-key-for-security
+  expiration: 86400000  # Token过期时间（毫秒），默认24小时
+
+# 日志配置
+logging:
+  level:
+    root: INFO
+    com.yancheng: DEBUG  # 项目包下的日志级别
+
